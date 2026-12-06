@@ -3,19 +3,21 @@ package com.example.drawingapp
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
@@ -341,13 +343,13 @@ fun DrawingCanvas(
     Canvas(
         modifier = modifier
             .fillMaxSize()
-            .pointerInput(Unit) {
+            .pointerInput(currentBrushColor, currentBrushSize) {
                 detectDragGestures(
                     onDragStart = { offset ->
                         currentStroke = mutableListOf(Point(offset.x, offset.y))
                     },
                     onDrag = { change, _ ->
-                        currentStroke.add(Point(change.position.x, change.position.y))
+                        currentStroke = (currentStroke + Point(change.position.x, change.position.y)).toMutableList()
                     },
                     onDragEnd = {
                         if (currentStroke.isNotEmpty()) {
@@ -394,8 +396,7 @@ fun DrawScope.drawStroke(stroke: Stroke) {
             start = androidx.compose.ui.geometry.Offset(start.x, start.y),
             end = androidx.compose.ui.geometry.Offset(end.x, end.y),
             strokeWidth = stroke.strokeWidth,
-            strokeLineCap = androidx.compose.ui.graphics.StrokeCap.Round,
-            strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round
+            cap = StrokeCap.Round
         )
     }
 }
